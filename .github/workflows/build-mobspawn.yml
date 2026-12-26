@@ -69,6 +69,23 @@ jobs:
         with:
           gradle-version: "8.10.2"
 
+      - name: Set release version to 1.1.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          PROP="$PROJECT_DIR/gradle.properties"
+          if [ ! -f "$PROP" ]; then
+            echo "::error::gradle.properties was not found in the extracted project."
+            exit 1
+          fi
+          if ! grep -q '^mod_version=' "$PROP"; then
+            echo "::error::mod_version was not found in gradle.properties."
+            exit 1
+          fi
+          sed -i 's/^mod_version=.*/mod_version=1.1.0/' "$PROP"
+          echo "=== Confirmed requested release version ==="
+          grep '^mod_version=' "$PROP"
+
       - name: Build Mobspawn
         shell: bash
         run: |
@@ -81,6 +98,11 @@ jobs:
           fi
           echo "=== Produced JAR files ==="
           find . -type f -path '*/build/libs/*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' -print
+          if [ ! -f "./build/libs/mobspawn-1.1.0.jar" ]; then
+            echo "::error::Expected mobspawn-1.1.0.jar was not produced."
+            exit 1
+          fi
+          unzip -p "./build/libs/mobspawn-1.1.0.jar" META-INF/neoforge.mods.toml | grep -F 'version="1.1.0"'
 
       - name: Upload built JAR files
         uses: actions/upload-artifact@v4
