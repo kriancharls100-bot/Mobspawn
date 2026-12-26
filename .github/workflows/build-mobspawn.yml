@@ -1,10 +1,11 @@
-name: Build Mobspawn JAR
+name: Build Mobspawn 1.1.0 JAR
 
 on:
   push:
     paths:
       - ".github/workflows/build-mobspawn.yml"
       - "mobspawn-neoforge-1.21.1.zip"
+      - "mobspawn-neoforge-21.1.267.zip"
   workflow_dispatch:
 
 permissions:
@@ -23,7 +24,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$GITHUB_WORKSPACE/source"
-          unzip -q mobspawn-neoforge-1.21.1.zip -d "$GITHUB_WORKSPACE/source"
+          SOURCE_ZIP="mobspawn-neoforge-21.1.267.zip"
+          if [ ! -f "$SOURCE_ZIP" ]; then SOURCE_ZIP="mobspawn-neoforge-1.21.1.zip"; fi
+          echo "Building source archive: $SOURCE_ZIP"
+          unzip -q "$SOURCE_ZIP" -d "$GITHUB_WORKSPACE/source"
           echo "=== Extracted project files ==="
           find "$GITHUB_WORKSPACE/source" -maxdepth 5 -type f | sort | head -n 250
           mapfile -t BUILD_FILES < <(find "$GITHUB_WORKSPACE/source" -type f \( -name build.gradle -o -name build.gradle.kts \) | sort)
@@ -81,7 +85,7 @@ jobs:
       - name: Upload built JAR files
         uses: actions/upload-artifact@v4
         with:
-          name: mobspawn-neoforge-1.21.1-jar
+          name: mobspawn-1.1.0-neoforge-1.21.1-jar
           path: |
             source/**/build/libs/*.jar
             source/build/libs/*.jar
